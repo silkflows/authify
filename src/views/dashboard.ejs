@@ -1,0 +1,595 @@
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Authify · Dashboard</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+
+    <style>
+      @media (max-width: 600px) {
+        .navbar {
+          padding: 16px 20px !important;
+        }
+
+        .headline {
+          padding: 36px 24px !important;
+        }
+
+        .headline h1 {
+          font-size: 36px !important;
+        }
+
+        .headline h1 i {
+          font-size: 30px !important;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .navbar {
+          flex-wrap: wrap !important;
+          gap: 10px !important;
+        }
+
+        .headline {
+          border-radius: 28px !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body
+    style="
+      margin:0;
+      min-height:100vh;
+      background:#f7f7f8;
+      display:flex;
+      flex-direction:column;
+      font-family:Arial,sans-serif;
+      color:#111827;
+    "
+  >
+    <!-- NAVBAR -->
+    <header
+      class="navbar"
+      style="
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        padding:19px 40px;
+        background:rgba(255,255,255,.75);
+        backdrop-filter:blur(8px);
+        -webkit-backdrop-filter:blur(8px);
+        border-bottom:1px solid #e5e7eb;
+        box-shadow:0 2px 10px rgba(0,0,0,.02);
+      "
+    >
+      <!-- Brand -->
+      <div
+        style="
+          display:flex;
+          align-items:center;
+          gap:9px;
+          font-size:20px;
+          font-weight:600;
+          color:#111827;
+          letter-spacing:-.02em;
+        "
+      >
+        <span>Authify</span>
+      </div>
+
+      <!-- Profile -->
+      <button
+        id="profileTrigger"
+        type="button"
+        aria-label="Open account menu"
+        style="
+          display:flex;
+          align-items:center;
+          gap:9px;
+          padding:6px 13px 6px 8px;
+          border:1px solid #e5e7eb;
+          border-radius:999px;
+          background:#fff;
+          color:#374151;
+          font-size:14px;
+          font-weight:500;
+          cursor:pointer;
+          box-shadow:0 2px 6px rgba(0,0,0,.03);
+        "
+      >
+        <% if (user.avatar) { %>
+          <img
+            src="<%= user.avatar %>"
+            alt="<%= user.name %>"
+            style="
+              width:32px;
+              height:32px;
+              flex-shrink:0;
+              border-radius:50%;
+              object-fit:cover;
+            "
+          />
+        <% } else { %>
+          <div
+            style="
+              width:32px;
+              height:32px;
+              flex-shrink:0;
+              border-radius:50%;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              background:#111827;
+              color:#fff;
+              font-size:14px;
+              font-weight:600;
+            "
+          >
+            <%= user.name.charAt(0).toUpperCase() %>
+          </div>
+        <% } %>
+
+        <span><%= user.name %></span>
+
+        <i
+          class="fas fa-chevron-down"
+          style="margin-left:2px;font-size:9px;color:#9ca3af"
+        ></i>
+      </button>
+    </header>
+
+    <!-- MAIN -->
+    <main
+      style="
+        flex:1;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:24px;
+        text-align:center;
+      "
+    >
+      <div
+        class="headline"
+        style="
+          width:100%;
+          max-width:650px;
+          padding:48px 56px;
+          box-sizing:border-box;
+          background:#fff;
+          border:1px solid #e5e7eb;
+          border-radius:24px;
+          box-shadow:0 18px 40px rgba(0,0,0,.05);
+        "
+      >
+        <h1
+          style="
+            margin:0;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            flex-wrap:wrap;
+            gap:6px 10px;
+            color:#111827;
+            font-size:48px;
+            line-height:1.1;
+            font-weight:600;
+            letter-spacing:-.04em;
+          "
+        >
+          <span>Welcome</span>
+
+          <span style="color:#6b7280;font-weight:500">
+            <%= user.name %>
+          </span>
+
+          <i
+            class="fas fa-hand-peace"
+            style="margin-left:4px;color:#111827;font-size:38px"
+          ></i>
+        </h1>
+
+        <div
+          style="
+            margin-top:14px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:8px;
+            color:#6b7280;
+            font-size:14px;
+          "
+        >
+          <span
+            style="
+              width:7px;
+              height:7px;
+              border-radius:50%;
+              background:#22c55e;
+            "
+          ></span>
+
+          <span>Authenticated · Ready</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- ACCOUNT MODAL -->
+    <div
+      id="modalOverlay"
+      style="
+        position:fixed;
+        inset:0;
+        z-index:999;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:24px;
+        box-sizing:border-box;
+        background:rgba(17,24,39,.35);
+        backdrop-filter:blur(5px);
+        -webkit-backdrop-filter:blur(5px);
+        visibility:hidden;
+        opacity:0;
+        transition:opacity .2s ease,visibility .2s ease;
+      "
+    >
+      <div
+        id="modalCard"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Account actions"
+        style="
+          width:100%;
+          max-width:380px;
+          padding:28px;
+          box-sizing:border-box;
+          background:#fff;
+          border:1px solid #e5e7eb;
+          border-radius:18px;
+          box-shadow:0 25px 60px rgba(0,0,0,.15);
+          transform:scale(.96);
+          transition:transform .2s ease;
+        "
+      >
+        <!-- Header -->
+        <div
+          style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding-bottom:16px;
+            margin-bottom:18px;
+            border-bottom:1px solid #f0f0f1;
+          "
+        >
+          <h3
+            style="
+              margin:0;
+              display:flex;
+              align-items:center;
+              gap:9px;
+              color:#111827;
+              font-size:17px;
+              font-weight:600;
+            "
+          >
+            <i class="fas fa-user-cog"></i>
+            Account
+          </h3>
+
+          <button
+            id="closeModalBtn"
+            type="button"
+            aria-label="Close"
+            style="
+              width:34px;
+              height:34px;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              border:1px solid #e5e7eb;
+              border-radius:8px;
+              background:#f9fafb;
+              color:#6b7280;
+              cursor:pointer;
+            "
+          >
+            <i class="fas fa-times" style="font-size:13px"></i>
+          </button>
+        </div>
+
+        <!-- Actions -->
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button
+            id="logoutBtn"
+            type="button"
+            style="
+              width:100%;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              gap:9px;
+              padding:12px;
+              border:1px solid #e5e7eb;
+              border-radius:8px;
+              background:#fff;
+              color:#374151;
+              font-size:14px;
+              font-weight:500;
+              cursor:pointer;
+            "
+          >
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+          </button>
+
+          <button
+            id="deleteBtn"
+            type="button"
+            style="
+              width:100%;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              gap:9px;
+              padding:12px;
+              border:1px solid #fecaca;
+              border-radius:8px;
+              background:#fff;
+              color:#b91c1c;
+              font-size:14px;
+              font-weight:500;
+              cursor:pointer;
+            "
+          >
+            <i class="fas fa-trash-alt"></i>
+            Delete account
+          </button>
+        </div>
+
+        <p
+          style="
+            margin:16px 0 0;
+            text-align:center;
+            font-size:12px;
+            color:#9ca3af;
+          "
+        >
+          <i class="fas fa-user-circle" style="margin-right:4px"></i>
+          <%= user.name %> · signed in
+        </p>
+      </div>
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div
+      id="deleteOverlay"
+      style="
+        position:fixed;
+        inset:0;
+        z-index:1000;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:24px;
+        box-sizing:border-box;
+        background:rgba(17,24,39,.4);
+        backdrop-filter:blur(5px);
+        -webkit-backdrop-filter:blur(5px);
+        visibility:hidden;
+        opacity:0;
+        transition:opacity .2s ease,visibility .2s ease;
+      "
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Confirm account deletion"
+        style="
+          width:100%;
+          max-width:380px;
+          padding:28px;
+          box-sizing:border-box;
+          background:#fff;
+          border:1px solid #e5e7eb;
+          border-radius:18px;
+          box-shadow:0 25px 60px rgba(0,0,0,.15);
+          text-align:center;
+        "
+      >
+        <div
+          style="
+            width:48px;
+            height:48px;
+            margin:0 auto 16px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:50%;
+            background:#fef2f2;
+            color:#b91c1c;
+          "
+        >
+          <i class="fas fa-trash-alt"></i>
+        </div>
+
+        <h2
+          style="
+            margin:0 0 10px;
+            font-size:20px;
+            line-height:1.3;
+            font-weight:600;
+            color:#111827;
+          "
+        >
+          Delete account?
+        </h2>
+
+        <p
+          style="
+            margin:0;
+            font-size:14px;
+            line-height:1.6;
+            color:#6b7280;
+          "
+        >
+          This will permanently delete your account. This action cannot be
+          undone.
+        </p>
+
+        <div
+          style="
+            display:flex;
+            gap:10px;
+            margin-top:24px;
+          "
+        >
+          <button
+            id="cancelDeleteBtn"
+            type="button"
+            style="
+              flex:1;
+              padding:12px;
+              border:1px solid #d1d5db;
+              border-radius:8px;
+              background:#fff;
+              color:#374151;
+              font-size:14px;
+              font-weight:500;
+              cursor:pointer;
+            "
+          >
+            Cancel
+          </button>
+
+          <button
+            id="confirmDeleteBtn"
+            type="button"
+            style="
+              flex:1;
+              padding:12px;
+              border:0;
+              border-radius:8px;
+              background:#b91c1c;
+              color:#fff;
+              font-size:14px;
+              font-weight:600;
+              cursor:pointer;
+            "
+          >
+            Delete account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const overlay = document.getElementById("modalOverlay");
+      const modalCard = document.getElementById("modalCard");
+      const profileTrigger = document.getElementById("profileTrigger");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+
+      const logoutBtn = document.getElementById("logoutBtn");
+      const deleteBtn = document.getElementById("deleteBtn");
+
+      const deleteOverlay = document.getElementById("deleteOverlay");
+      const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+      const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+
+      function openAccountModal() {
+        overlay.style.visibility = "visible";
+        overlay.style.opacity = "1";
+        modalCard.style.transform = "scale(1)";
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeAccountModal() {
+        overlay.style.opacity = "0";
+        overlay.style.visibility = "hidden";
+        modalCard.style.transform = "scale(.96)";
+        document.body.style.overflow = "";
+      }
+
+      function openDeleteModal() {
+        deleteOverlay.style.visibility = "visible";
+        deleteOverlay.style.opacity = "1";
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeDeleteModal() {
+        deleteOverlay.style.opacity = "0";
+        deleteOverlay.style.visibility = "hidden";
+        document.body.style.overflow = "";
+      }
+
+      profileTrigger.addEventListener("click", openAccountModal);
+
+      closeModalBtn.addEventListener("click", closeAccountModal);
+
+      overlay.addEventListener("click", function (event) {
+        if (event.target === overlay) {
+          closeAccountModal();
+        }
+      });
+
+      deleteBtn.addEventListener("click", function () {
+        closeAccountModal();
+        openDeleteModal();
+      });
+
+      cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+
+      deleteOverlay.addEventListener("click", function (event) {
+        if (event.target === deleteOverlay) {
+          closeDeleteModal();
+        }
+      });
+
+      logoutBtn.addEventListener("click", function () {
+        window.location.href = "/api/auth/logout";
+      });
+
+      confirmDeleteBtn.addEventListener("click", async function () {
+        confirmDeleteBtn.disabled = true;
+        confirmDeleteBtn.textContent = "Deleting...";
+
+        try {
+          const response = await fetch("/accounts/delete", {
+            method: "POST"
+          });
+
+          if (response.ok) {
+            window.location.href = "/login";
+            return;
+          }
+
+          confirmDeleteBtn.disabled = false;
+          confirmDeleteBtn.textContent = "Delete account";
+
+          alert("Unable to delete your account. Please try again.");
+        } catch (error) {
+          confirmDeleteBtn.disabled = false;
+          confirmDeleteBtn.textContent = "Delete account";
+
+          alert("Something went wrong. Please try again.");
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          closeAccountModal();
+          closeDeleteModal();
+        }
+      });
+    </script>
+  </body>
+</html>
